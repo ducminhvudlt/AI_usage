@@ -362,9 +362,13 @@ def test_quit_callback_wired(monkeypatch):
 
 def test_build_without_gtk_raises(monkeypatch):
     """If GTK import fails, :meth:`build` raises a clear ``RuntimeError``."""
-    # Force the import to fail by removing the mocked modules.
-    monkeypatch.delitem(sys.modules, "gi", raising=False)
-    monkeypatch.delitem(sys.modules, "gi.repository", raising=False)
+    # Force the import to fail. Deleting the entries is not enough on
+    # GTK-capable machines (CI installs real PyGObject): the import
+    # would simply reload the real gi and Gtk.Menu() then aborts the
+    # interpreter without a display. A None entry makes the import
+    # itself raise ImportError, which build() maps to RuntimeError.
+    monkeypatch.setitem(sys.modules, "gi", None)
+    monkeypatch.setitem(sys.modules, "gi.repository", None)
 
     popup = PopupMenu(
         statuses={},
