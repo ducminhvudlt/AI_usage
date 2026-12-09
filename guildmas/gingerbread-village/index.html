@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gingerbread Village</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:#060a1c;font-family:system-ui,sans-serif}
+#scene{position:fixed;inset:0}
+#sky{position:absolute;inset:0;background:linear-gradient(#04061a 0%,#0b1030 45%,#1c2a55 100%)}
+#moon{position:absolute;top:7%;right:10%;width:78px;height:78px;border-radius:50%;background:#f4e9c8;box-shadow:0 0 60px 12px rgba(244,233,200,.35),0 0 120px 50px rgba(200,210,255,.12)}
+#stars{position:absolute;inset:0}
+.star{position:absolute;background:#fff;border-radius:50%;animation:twinkle var(--d,2.4s) ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:1;transform:scale(1.15)}}
+#snow{position:absolute;inset:0;pointer-events:none}
+.flake{position:absolute;top:-5vh;color:#fff;font-size:var(--s,14px);animation:snowfall var(--t,9s) linear infinite;animation-delay:var(--dl,0s);opacity:0;filter:blur(.5px)}
+@keyframes snowfall{0%{transform:translateY(-5vh) translateX(0);opacity:0}8%{opacity:.9}90%{opacity:.8}100%{transform:translateY(108vh) translateX(var(--sw,40px));opacity:0}}
+#ground{position:absolute;left:0;right:0;bottom:0;height:20vh;background:linear-gradient(#f7fbff,#dceaf8);border-radius:50% 50% 0 0/28% 28% 0 0}
+#ground::before{content:"";position:absolute;top:-14px;left:0;right:0;height:28px;background:#fff;border-radius:50%}
+#village{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;gap:2.2vw}
+.house{position:relative;width:clamp(90px,13vw,190px);height:clamp(110px,16vw,195px);cursor:pointer;transform-origin:bottom center;transition:transform .3s;user-select:none}
+.house:hover{transform:translateY(-6px) scale(1.03)}
+.h-wall{position:absolute;left:12%;right:12%;bottom:0;height:62%;background:linear-gradient(#8a4b1f,#6d3814);border:4px solid #3a1c08;border-radius:6px 6px 0 0;box-shadow:inset 0 0 0 3px rgba(255,220,150,.15)}
+.h-roof{position:absolute;left:-6%;right:-6%;top:12%;height:46%;background:linear-gradient(#c2561d,#8a3410);clip-path:polygon(50% 0,100% 100%,0 100%);border-radius:8px}
+.h-roof::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 12px,rgba(255,255,255,.18) 12px 16px)}
+.h-door{position:absolute;left:42%;bottom:0;width:16%;height:30%;background:#2a1408;border:3px solid #3a1c08;border-radius:8px 8px 0 0}
+.h-door::before{content:"🛎";position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:.9em}
+.h-win{position:absolute;top:58%;width:17%;height:20%;background:#ffd76e;border:3px solid #3a1c08;border-radius:4px;box-shadow:0 0 14px 3px rgba(255,215,110,.75)}
+.h-win::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 48%,#3a1c08 48% 52%,transparent 52%),linear-gradient(0deg,transparent 48%,#3a1c08 48% 52%,transparent 52%)}
+.wl{position:absolute;width:11px;height:11px;border-radius:50%;background:#ffe27a;box-shadow:0 0 9px 2px rgba(255,226,122,.9);animation:twinkle 1.8s ease-in-out infinite}
+.wl:nth-child(odd){background:#ff9ad5;box-shadow:0 0 9px 2px rgba(255,154,213,.9)}
+.candy{position:absolute;font-size:1.15em;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3));pointer-events:none}
+.snowcap{position:absolute;top:8%;left:8%;right:8%;height:16%;background:#fff;border-radius:50% 50% 30% 30%;opacity:.95;pointer-events:none}
+/* big central house, like a menu-bar app icon */
+#central{width:clamp(190px,26vw,340px);height:clamp(260px,38vw,420px);z-index:3;margin-bottom:4vh}
+#central .h-wall{height:58%}
+#central .h-roof{height:50%;top:10%}
+#central .h-door{width:15%;height:30%;left:42.5%}
+#central .h-win{width:15%;height:18%}
+#central .wl{width:15px;height:15px}
+#central .candy{font-size:1.6em}
+#central::before{content:"";position:absolute;top:-9%;left:50%;transform:translateX(-50%);width:34%;height:9%;background:#fff;border-radius:50%;z-index:2}
+#central::after{content:"🍬";position:absolute;top:-6%;left:50%;transform:translateX(-50%);font-size:1.4em;z-index:3}
+.greeting{position:absolute;left:50%;bottom:24vh;transform:translateX(-50%) translateY(20px);background:rgba(20,16,40,.85);color:#ffe9b0;border:2px solid #c98a2e;border-radius:14px;padding:.6em 1.4em;font-size:clamp(14px,2vw,22px);opacity:0;transition:opacity .4s,transform .4s;pointer-events:none;white-space:nowrap;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+.greeting.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#hint{position:absolute;top:14px;left:50%;transform:translateX(-50%);color:#cfd8ff;font-size:13px;letter-spacing:.08em;opacity:.7;pointer-events:none}
+@media (max-width:640px){#village{flex-wrap:wrap;gap:4vw;padding-bottom:2vh}.house{width:70px;height:110px}}
+</style>
+</head>
+<body>
+<div id="scene">
+  <div id="sky">
+    <div id="stars"></div>
+    <div id="moon"></div>
+  </div>
+  <div id="snow"></div>
+  <div id="ground"></div>
+  <div id="village"></div>
+  <div class="greeting" id="greeting"></div>
+  <div id="hint">click a gingerbread house ✨</div>
+</div>
+<script>
+// stars
+const stars=document.getElementById('stars');
+for(let i=0;i<70;i++){const s=document.createElement('div');s.className='star';
+ const sz=Math.random()*2.4+1;s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*62}%;width:${sz}px;height:${sz}px;--d:${(Math.random()*3+1.5).toFixed(2)}s;animation-delay:${(Math.random()*4).toFixed(2)}s`;stars.appendChild(s);}
+// snowflakes
+const snow=document.getElementById('snow');const glyphs=['❄','❅','✻','•'];
+for(let i=0;i<80;i++){const f=document.createElement('div');f.className='flake';
+ f.textContent=glyphs[i%glyphs.length];
+ const sz=Math.random()*14+7;f.style.cssText=`left:${Math.random()*100}%;font-size:${sz}px;--t:${(Math.random()*8+6).toFixed(1)}s;--dl:${(-Math.random()*14).toFixed(1)}s;--sw:${(Math.random()*120-60).toFixed(0)}px`;
+ snow.appendChild(f);}
+// village
+const village=document.getElementById('village');
+const greetings=["Merry Christmas! 🎄","Happy Holidays! ❄️","Warm wishes from the village! 🍪","Season's greetings! 🎁","Ho ho ho! 🎅","May your days be merry & bright! ✨"];
+const candyTypes=['🍬','🍭','🍪','🧁','🍩'];
+let gi=0;
+function makeHouse(central){
+ const h=document.createElement('div');h.className='house'+(central?' central':'');h.id=central?'central':'';
+ h.innerHTML=`<div class="h-roof"></div><div class="h-wall"></div><div class="h-door"></div><div class="h-win" style="left:24%"></div><div class="h-win" style="right:24%"></div>`;
+ const roofs=[8,30,52,74,95];
+ for(let i=0;i<5;i++){const l=document.createElement('div');l.className='wl';
+  l.style.cssText=`left:${roofs[i]}%;top:${18+Math.random()*30}%;animation-delay:${(Math.random()*2).toFixed(2)}s`;h.appendChild(l);}
+ for(let i=0;i<4;i++){const c=document.createElement('div');c.className='candy';
+  c.textContent=candyTypes[(gi+i)%candyTypes.length];
+  const top=18+Math.random()*45;c.style.cssText=`left:${6+Math.random()*80}%;top:${top}%`;h.appendChild(c);}
+ const cap=document.createElement('div');cap.className='snowcap';h.appendChild(cap);
+ h.addEventListener('click',()=>{
+  h.style.animation='none';h.offsetHeight;h.style.animation='bounce .7s ease';
+  const g=document.getElementById('greeting');g.textContent=greetings[Math.floor(Math.random()*greetings.length)];
+  g.classList.add('show');clearTimeout(g._t);g._t=setTimeout(()=>g.classList.remove('show'),2200);
+ });
+ village.appendChild(h);gi++;
+}
+// central first in DOM but visually centered via order
+makeHouse(true);makeHouse(false);makeHouse(false);makeHouse(false);makeHouse(false);makeHouse(false);
+document.getElementById('central').style.order='0';
+</script>
+<style>@keyframes bounce{0%{transform:translateY(0) scale(1)}30%{transform:translateY(-26px) scale(1.06)}55%{transform:translateY(0) scale(.97)}75%{transform:translateY(-10px) scale(1.02)}100%{transform:translateY(0) scale(1)}}</style>
+</body>
+</html>
