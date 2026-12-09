@@ -7,7 +7,17 @@
 > Real-time Claude / Codex / Grok / Cursor **usage-limit** tracking, right in
 > your panel. No Electron. No cloud. Just GTK.
 
-<!-- Screenshots TODO: drop a tray-icon screenshot and a settings-window screenshot here. -->
+## Screenshots
+
+The settings window (`custats` → Open Dashboard → Settings tab), showing the
+refresh interval, notification threshold, and the per-provider menu-bar
+toggles:
+
+![custats settings window](docs/screenshots/settings-window.png)
+
+The Accounts tab with one tracked account (demo profile, no real credentials):
+
+![custats accounts tab](docs/screenshots/accounts-tab.png)
 
 ---
 
